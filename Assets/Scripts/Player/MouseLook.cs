@@ -11,6 +11,8 @@ namespace VeganShooter.Player
 
         float pitch;
 
+        public float Pitch => pitch;
+
         void Start()
         {
             Cursor.lockState = CursorLockMode.Locked;

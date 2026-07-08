@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
+using VeganShooter.Core;
+using VeganShooter.Game;
 using VeganShooter.Player;
 using VeganShooter.Weapons;
 
@@ -9,7 +11,8 @@ namespace VeganShooter.UI
     {
         [SerializeField] PlayerHealth playerHealth;
         [SerializeField] WeaponManager weaponManager;
-        [SerializeField] Game.GameManager gameManager;
+        [SerializeField] GameManager gameManager;
+        [SerializeField] RescueGameMode rescueGameMode;
 
         [Header("UI References")]
         [SerializeField] Slider healthBar;
@@ -18,17 +21,23 @@ namespace VeganShooter.UI
         [SerializeField] Text phaseText;
         [SerializeField] Text scoreText;
         [SerializeField] Text timerText;
+        [SerializeField] Text teamText;
+        [SerializeField] Text objectiveText;
 
         void OnEnable()
         {
             if (playerHealth)
                 playerHealth.OnHealthChanged += UpdateHealth;
+            if (rescueGameMode)
+                rescueGameMode.OnHerdCountChanged += UpdateObjective;
         }
 
         void OnDisable()
         {
             if (playerHealth)
                 playerHealth.OnHealthChanged -= UpdateHealth;
+            if (rescueGameMode)
+                rescueGameMode.OnHerdCountChanged -= UpdateObjective;
         }
 
         void Update()
@@ -62,7 +71,7 @@ namespace VeganShooter.UI
                 phaseText.text = gameManager.GetPhaseDisplayName();
 
             if (scoreText)
-                scoreText.text = $"Greens {gameManager.GreensScore} : {gameManager.ProcessedScore} Processed";
+                scoreText.text = $"Aktivisten {gameManager.ActivistsScore} : {gameManager.TradersScore} Händler";
 
             if (timerText)
             {
@@ -70,6 +79,19 @@ namespace VeganShooter.UI
                 int seconds = Mathf.FloorToInt(gameManager.PhaseTimeRemaining % 60f);
                 timerText.text = $"{minutes:00}:{seconds:00}";
             }
+
+            var identity = playerHealth ? playerHealth.GetComponent<Networking.NetworkPlayerIdentity>() : null;
+            if (teamText && identity)
+            {
+                teamText.text = TeamUtility.GetTeamDisplayName(identity.Team);
+                teamText.color = TeamUtility.GetTeamColor(identity.Team);
+            }
+        }
+
+        void UpdateObjective(int rescued, int total)
+        {
+            if (objectiveText)
+                objectiveText.text = $"Gerettete Herden: {rescued}/{total}";
         }
     }
 }

@@ -20,8 +20,12 @@ namespace VeganShooter.Weapons
 
             if (Physics.Raycast(origin, direction, out RaycastHit hit, data.range))
             {
+                if (!TeamUtility.CanDamage(owner, hit.collider.gameObject)) return;
                 var damageable = hit.collider.GetComponentInParent<IDamageable>();
-                damageable?.TakeDamage(data.damage, hit.point, hit.normal);
+                if (damageable is Player.PlayerHealth health)
+                    health.TakeDamage(data.damage, hit.point, hit.normal, owner);
+                else
+                    damageable?.TakeDamage(data.damage, hit.point, hit.normal);
             }
 
             if (data.muzzleFlashPrefab && firePoint)

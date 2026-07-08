@@ -1,104 +1,105 @@
-# Game Design Document — Plant Strike: Vegan Ops
+# Game Design Document — Plant Strike: Animal Rescue
 
 ## Elevator Pitch
 
-Counter-Strike, aber alle Waffen sind Gemüse und Obst. Zwei Teams — Greens vs. Processed — kämpfen in rundenbasierten 5v5-Matches um den heiligen Salat-Busch.
+3v3 Multiplayer-FPS über Steam. **Aktivisten** kämpfen gegen **Tierhändler**, um eingesperrte Tierherden zu befreien — mit Gemüse-Waffen, Rauchgranaten und viel Humor.
 
-## Zielgruppe
+## Teams
 
-- CS/FPS-Spieler, die Humor mögen
-- Veganer und Vegan-Curious (selbstironisch, nicht preachy)
-- Casual-Gamer ab 12 Jahren
+### Aktivisten (3 Spieler)
+- Spawnen auf der linken Seite der Map
+- Müssen an den Gehegen interagieren (3 Sekunden), um das Tor zu öffnen
+- Tiere laufen automatisch zur Rettungszone
+- **Rundensieg:** Beide Herden vollständig gerettet
 
-## Kern-Gameplay-Loop
+### Tierhändler (3 Spieler)
+- Spawnen auf der rechten Seite
+- Verteidigen die Gehege und eliminieren Aktivisten
+- **Rundensieg:** Zeit läuft ab, bevor beide Herden gerettet sind
+
+## Map-Design: Farmyard
 
 ```
-Warmup → Buy Phase → Combat → Round End → (repeat) → Match End
+┌─────────────────────────────────────────────────────┐
+│  [Aktivisten-Spawn]          [Händler-Spawn]      │
+│                                                     │
+│  [Kuhherde]───→[Rettungszone A]     [Scheune]      │
+│                                                     │
+│           [LKW / Deckung]                           │
+│                                                     │
+│  [Schweineherde]─→[Rettungszone B]  [Heuballen]    │
+└─────────────────────────────────────────────────────┘
 ```
 
-1. **Warmup** (30s): Freies Schießen, keine Punkte
-2. **Buy Phase** (20s): Waffen und „Upgrades" kaufen
-3. **Combat** (115s): Objective-basiertes PvP
-4. **Round End** (5s): Scoreboard, MVP-Anzeige
+- **2 Tierherden** pro Map (je 5 Tiere)
+- **2 Rettungszonen** (grüne Markierungen)
+- Interaktionspunkte an den Gehegetoren
 
-## Spielmodi
+## Waffen & Taktik
 
-### Save the Garden (Hauptmodus)
-- Greens müssen den **Salat-Busch** 45 Sekunden lang beschützen
-- Processed muss den Bush „ernten" (planten = bomben)
-- Nach der Ernte: Processed muss zur **Fabrik** fliehen
+### Primärwaffen
+| Waffe | Rolle | Preis (geplant) |
+|-------|-------|-----------------|
+| Bohnen-Sprüher | Entry / Rush | 1200 |
+| Karotten-Sniper | Long Range | 4750 |
+| Avocado-Shotgun | Close Quarters | 1800 |
+| Wassermelonen-Kanone | AWP | 5000 |
 
-### Smoothie Royale (Zukunft)
-- Battle Royale mit schrumpfender „Bio-Zone"
-- Loot: Waffen spawnen in Kisten (Kiste = Umverpackter Karton)
+### Taktische Ausrüstung
+| Item | Effekt |
+|------|--------|
+| Brokkoli-Rauchgranate | Rauchwolke, blockiert Sicht 12s |
+| Paprika-Blendgranate | Blendet Gegner 3s |
+| Tomaten-Werfer | Flächenschaden |
 
-## Waffen-Design-Philosophie
+### Nahkampf
+| Waffe | Effekt |
+|-------|--------|
+| Gurken-Messer | Hoher Schaden, kurze Reichweite |
 
-Jede Waffe soll sich **einzigartig anfühlen**, nicht nur andere Stats haben:
+## Match-Struktur
 
-| Waffe | Gefühl | Audio-Idee |
-|-------|--------|------------|
-| Tomaten-Werfer | Satisfying SPLAT | Nasse Tomate auf Wand |
-| Wassermelonen-Kanone | Schwer, mächtig | Tiefes THUD + Splitter |
-| Karotten-Sniper | Präzise, trocken | Knackendes CRUNCH |
-| Avocado-Shotgun | Breit, messy | Matschige Schüsse |
-| Bohnen-Sprüher | Rattern, chaotisch | Bohnenregen |
-| Gurken-Messer | Schnell, persönlich | Schweif-Swoosh |
+- **Format:** 3v3, Best of 13 (7 Runden gewinnen)
+- **Rundenzeit:** 3 Minuten
+- **Buy Phase:** 15 Sekunden
+- **Warmup:** 20 Sekunden
 
-## Map-Ideen
+## Steam-Integration
 
-1. **Bio-Markt** — Enge Gänge, Obststände als Deckung
-2. **Gewächshaus** — Glaswände, vertikales Gameplay
-3. **Fabrikhof** — Offene Flächen, Conveyor Belts
-4. **Dachgarten** — Rooftop, Absturzgefahr
-
-## Wirtschaft (Buy System)
-
-Spieler starten mit 800 **Grün-Geld** pro Runde.
-
-| Waffe | Preis |
-|-------|-------|
-| Gurken-Messer | Gratis |
-| Bohnen-Sprüher | 1200 |
-| Tomaten-Werfer | 300 |
-| Avocado-Shotgun | 1800 |
-| Karotten-Sniper | 4750 |
-| Wassermelonen-Kanone | 5000 |
-
-Kill-Reward: +300 Grün-Geld
-Round-Win: +3250 Grün-Geld
+- **Lobbies:** Freunde einladen über Steam Overlay
+- **P2P:** Mirror + FizzySteamworks (kein dedizierter Server nötig)
+- **Test-App-ID:** 480 (Spacewar) für Entwicklung
 
 ## Kill-Feed Sprüche
 
 - „{Player} wurde zu Smoothie verarbeitet"
 - „{Player} hat eine Tomate ins Gesicht bekommen"
 - „{Player} wurde von einer Wassermelone zerquetscht"
-- „{Player} wurde karottiert"
-- „{Player} wurde avocadomäßig zerlegt"
+- „{Player} wurde in Rauch eingewickelt"
 
-## Technische Roadmap
+## Roadmap
 
-### Phase 1 — Prototyp (aktuell)
+### Phase 1 — Prototyp ✅
 - [x] FPS Movement
-- [x] Waffen-System
-- [x] 6 vegane Waffen
-- [x] Runden-System
-- [ ] Eine spielbare Test-Map
+- [x] 8 Waffen inkl. Rauch/Blend
+- [x] Tierherden-Befreiung
+- [x] Prozedurale Farmyard-Map
+- [x] Mirror Networking
+- [x] Steam Lobbies
 
 ### Phase 2 — Alpha
-- [ ] Multiplayer (Netcode for GameObjects)
-- [ ] Buy-Menü UI
-- [ ] 2 Maps
-- [ ] Basis-Sounds
+- [ ] Eigene 3D-Maps
+- [ ] Buy-Menü
+- [ ] Sound Design
+- [ ] Steam Achievements
 
-### Phase 3 — Beta
-- [ ] 4 Maps
+### Phase 3 — Beta / Release
+- [ ] 4+ Maps
 - [ ] Ranked Matchmaking
-- [ ] Cosmetics (Hüte aus Gemüse)
-- [ ] Steam-Release
+- [ ] Cosmetics (Gemüse-Hüte)
+- [ ] Steam Store Page
 
-## Monetarisierung (optional)
+## Monetarisierung
 
-- Kosmetik only: Waffen-Skins (Goldene Tomate, Regenbogen-Melone)
-- Battle Pass mit saisonalen Gemüse-Themen
-- **Kein Pay-to-Win**
+- Kosmetik only — keine Pay-to-Win Waffen
+- Battle Pass mit saisonalen Tier-Rettungs-Themen

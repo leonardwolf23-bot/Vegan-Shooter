@@ -1,88 +1,135 @@
 # Unity Setup — Schritt für Schritt
 
-## 1. Projekt erstellen
+## 1. Projekt öffnen
 
-1. Unity Hub öffnen
-2. **New Project** → Template: **3D (URP)** empfohlen für bessere Grafik
-3. Projektname: `PlantStrike`
-4. Dieses Repo klonen und den `Assets/`-Ordner in dein Unity-Projekt kopieren (bestehenden Assets-Ordner ersetzen oder mergen)
+1. Unity Hub → **Add** → Dieses Repo auswählen
+2. Unity **6000.x** oder **2022.3 LTS**
+3. Warten bis Packages geladen sind (Mirror, Steamworks.NET)
 
-## 2. Input System (optional)
+## 2. Szene erstellen
 
-Die Scripts funktionieren mit dem alten und neuen Input System.
+1. **File → New Scene** → Basic
+2. Speichern als `Assets/Scenes/Main.unity`
 
-Für das neue Input System:
-1. **Window → Package Manager → Input System** installieren
-2. Bei der Abfrage: **Yes** (beide aktivieren)
-3. In **Edit → Project Settings → Player → Active Input Handling**: `Both`
+### GameObjects in der Szene anlegen:
 
-## 3. Player-Prefab bauen
+| GameObject | Komponenten |
+|------------|-------------|
+| `SteamBootstrap` | SteamBootstrap |
+| `SteamLobbyManager` | SteamLobbyManager |
+| `NetworkManager` | PlantStrikeNetworkManager, **FizzySteamworks** |
+| `GameSystems` | GameManager, NetworkGameManager, TeamManager, RescueGameMode |
+| `MapGenerator` | FarmyardMapGenerator, MapLoader, GameBootstrap |
+| `MainMenuCanvas` | Canvas, MainMenuUI, LobbyUI |
+| `EventSystem` | EventSystem |
 
-### Schritt-für-Schritt in der Hierarchy:
+## 3. Network Manager konfigurieren
 
-1. **Create Empty** → Name: `Player`
-2. Add Component: `Character Controller`
-   - Height: 2, Radius: 0.5, Center Y: 1
-3. Add Component: `First Person Controller`
-4. Add Component: `Player Health`
-5. Add Component: `Player Input Handler`
-6. Add Component: `Weapon Manager`
+Am `NetworkManager` (PlantStrikeNetworkManager):
+- **Transport:** FizzySteamworks (gleiches GameObject)
+- **Player Prefab:** Siehe unten
+- **Max Connections:** 6
+- **Default Map:** per GameBootstrap / FarmyardMapGenerator
 
-7. Child erstellen: `Body` (leerer Transform bei 0,0,0)
-8. Child von Body: `Camera`
-   - Add Component: `Mouse Look` → Player Body = `Body` Transform zuweisen
-9. Child von Player: `WeaponHolder` (Position vor der Kamera, z.B. 0, 1.5, 0.5)
+## 4. Network Player Prefab
 
-### Waffen hinzufügen:
+```
+NetworkPlayer
+├── NetworkIdentity
+├── NetworkPlayerIdentity
+├── NetworkPlayerController
+├── NetworkPlayerHealth
+├── NetworkWeaponManager
+├── CharacterController (Height: 2, Radius: 0.5)
+├── FirstPersonController
+├── PlayerHealth
+├── PlayerInteractor
+├── Body
+│   └── Camera
+│       ├── MouseLook (Player Body = Body)
+│       ├── SmokeVisionBlocker
+│       └── FlashEffectReceiver
+└── WeaponHolder
+    ├── BeanSprayer (+ WeaponData)
+    ├── TomatoLauncher
+    ├── CarrotSniper
+    ├── AvocadoShotgun
+    ├── WatermelonCannon
+    ├── CucumberKnife
+    ├── SmokeGrenade
+    └── FlashGrenade
+```
 
-Für jede Waffe:
-1. Child unter `WeaponHolder` erstellen (z.B. `TomatoLauncher`)
-2. Passendes Script hinzufügen (`TomatoLauncher`, etc.)
-3. Child `FirePoint` erstellen (Zeigt nach vorne)
-4. **Weapon Data** ScriptableObject erstellen und zuweisen
-5. Alle Waffen außer der ersten **deaktivieren**
-6. Alle Waffen in der `Weapon Manager` → Weapons-Liste eintragen
+Speichern als `Assets/Prefabs/NetworkPlayer.prefab`
 
-## 4. Projektil-Prefab
+**Wichtig für Multiplayer:**
+- `PlayerInputHandler` **nicht** hinzufügen (wird von NetworkPlayerController ersetzt)
+- Jede Waffe braucht ein `FirePoint` Child und `WeaponData` ScriptableObject
 
-1. **3D Object → Sphere** → Name: `TomatoProjectile`
-2. Skalierung: 0.2, 0.2, 0.2
-3. Material: Rot
-4. Add Component: `Rigidbody` (Use Gravity: an)
-5. Add Component: `Sphere Collider`
-6. Add Component: `Projectile`
-7. Als Prefab speichern unter `Assets/Prefabs/`
-8. Im WeaponData → Projectile Prefab zuweisen
+## 5. Weapon Data erstellen
 
-## 5. Test-Gegner
+Rechtsklick → **Create → Vegan Shooter → Weapon Data**
 
-1. **3D Object → Capsule** → Name: `DummyTarget`
-2. Add Component: `Player Health`
-3. Tag: `Enemy` (optional)
+| Waffe | Damage | FireRate | Mag | Besonderheit |
+|-------|--------|----------|-----|--------------|
+| Bohnen-Sprüher | 8 | 0.08 | 50 | Spread: 3 |
+| Tomate | 40 | 1.0 | 1 | Splash: 3m |
+| Karotte | 75 | 1.5 | 5 | Hitscan |
+| Avocado | 12 | 0.8 | 8 | 8 Pellets |
+| Wassermelone | 90 | 2.0 | 3 | Heavy |
+| Gurke | 55 | 0.6 | ∞ | Melee |
+| Rauchgranate | 0 | 1.0 | 2 | Effect: 8m, 12s |
+| Blendgranate | 0 | 1.0 | 2 | Effect: 10m, 3s |
 
-## 6. Game Manager
+## 6. Projektil-Prefab
 
-1. **Create Empty** → `GameManager`
-2. Add Component: `Game Manager`
-3. Add Component: `Team Manager`
-4. Spawn-Points als leere Transforms erstellen und zuweisen
+1. **Sphere** → `TomatoProjectile`
+2. Rigidbody + SphereCollider + `Projectile` Script
+3. Als Prefab speichern, in WeaponData zuweisen
 
-## 7. HUD (UI)
+Für Rauchgranate: gleiches Prefab, aber `SmokeGrenade` Script auf der Waffe.
 
-1. **UI → Canvas**
-2. Slider für Health Bar
-3. Text-Elemente für Ammo, Weapon Name, Phase, Score, Timer
-4. Empty GameObject mit `HUD Controller` — Referenzen zuweisen
+## 7. UI Setup
 
-## 8. Testen
+### Main Menu Canvas
+- **Hosten** Button → MainMenuUI
+- **Spiele finden** Button → MainMenuUI
+- **Beenden** Button
 
-Play drücken — du solltest dich bewegen, umschauen und schießen können!
+### Lobby Panel
+- ScrollView für Lobby-Liste
+- Lobby Entry Prefab (Button + 2 Text-Felder)
+- Refresh / Einladen / Zurück Buttons
 
-### Troubleshooting
+### HUD (im Player oder separates Canvas)
+- Health Slider
+- Ammo Text
+- Weapon Name
+- Phase / Timer / Score
+- Objective: "Gerettete Herden: 0/2"
+
+## 8. Map testen
+
+1. Play drücken
+2. `GameBootstrap` generiert automatisch die Farmyard-Map
+3. 2 Tierherden erscheinen mit Tieren
+4. Als Aktivist zum Gehege laufen → Tiere befreien
+
+## 9. Multiplayer testen
+
+Siehe [MULTIPLAYER.md](MULTIPLAYER.md) und [STEAM_SETUP.md](STEAM_SETUP.md)
+
+### Schnelltest ohne Steam:
+- Build erstellen
+- Eine Instanz: Host starten
+- Zweite Instanz: localhost verbinden
+
+## Troubleshooting
 
 | Problem | Lösung |
 |---------|--------|
 | Kamera dreht nicht | MouseLook → Player Body zuweisen |
-| Kein Schuss | FirePoint und WeaponData prüfen |
-| Projektil fliegt nicht | Rigidbody am Projektil-Prefab |
-| Kein Schaden | Ziel braucht `PlayerHealth` oder `IDamageable` |
+| Kein Schuss | FirePoint + WeaponData + NetworkWeaponManager |
+| Map leer | FarmyardMapGenerator in Szene? GameBootstrap? |
+| Steam Fehler | Steam läuft? steam_appid.txt vorhanden? |
+| Mirror Fehler | Packages/manifest.json → Mirror installiert? |

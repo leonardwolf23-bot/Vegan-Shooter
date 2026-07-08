@@ -1,78 +1,57 @@
-# Plant Strike: Vegan Ops
+# Plant Strike: Animal Rescue
 
-Ein CS-ähnlicher First-Person-Shooter mit veganem Humor und absurd-lustigen Waffen.
+**3v3 Multiplayer-FPS über Steam** — Aktivisten gegen Tierhändler. Befreie die Tiere!
 
-## Konzept
+## Spielkonzept
 
-Zwei Teams kämpfen in rundenbasiertem 5v5-Match:
+| Team | Rolle | Ziel |
+|------|-------|------|
+| **Aktivisten** (3 Spieler) | Befreier | Öffne die Gehege und bringe **2 Tierherden** in die Rettungszonen |
+| **Tierhändler** (3 Spieler) | Verteidiger | Verhindere die Befreiung bis die Zeit abläuft |
 
-| Team | Name | Beschreibung |
-|------|------|--------------|
-| **Greens** | Das Vegan-Team | Verteidigt den Bio-Garten |
-| **Processed** | Das Gegner-Team | Will alles industrialisieren |
+### Ablauf pro Runde
+1. **Aufwärmen** — 20 Sekunden
+2. **Ausrüstung** — 15 Sekunden Waffen wählen
+3. **Kampf** — 3 Minuten: Aktivisten müssen beide Herden retten
+4. **Rundenende** — Punktestand, nächste Runde
 
-**Spielmodus:** „Save the Garden" — das Greens-Team muss den heiligen Salat-Busch beschützen, während Processed ihn „verarbeiten" will (CS-Bomben-Äquivalent).
+**Sieg:** 7 Runden gewinnen (Best of 13)
 
-## Waffen-Arsenal
+## Waffen
 
-| Waffe | CS-Äquivalent | Beschreibung |
-|-------|---------------|--------------|
-| **Tomaten-Werfer** | Granate | Flächenschaden beim Aufprall |
-| **Wassermelonen-Kanone** | AWP | Ein Schuss, maximaler Schaden |
-| **Karotten-Sniper** | Scout/AWP | Präzisions-Hitscan |
-| **Avocado-Shotgun** | Nova | 8 Pellets, Nahkampf |
-| **Bohnen-Sprüher** | P90 | Schnelle Feuerrate |
-| **Gurken-Messer** | Messer | Nahkampf, hoher Schaden |
+| Waffe | Typ | Beschreibung |
+|-------|-----|--------------|
+| Tomaten-Werfer | Explosiv | Flächenschaden |
+| Wassermelonen-Kanone | Heavy | Ein Schuss, viel Schaden |
+| Karotten-Sniper | Hitscan | Präzision |
+| Avocado-Shotgun | Hitscan | Nahkampf |
+| Bohnen-Sprüher | SMG | Schnellfeuer |
+| Gurken-Messer | Melee | Nahkampf |
+| **Brokkoli-Rauchgranate** | Tactical | Sichtblocker |
+| **Paprika-Blendgranate** | Tactical | Blendet Gegner |
 
-## Setup in Unity
+## Map: Farmyard
 
-### Voraussetzungen
-- Unity 2022.3 LTS oder neuer (empfohlen: 6000.x)
-- Input System Package (optional, Scripts unterstützen beides)
+Die erste Map wird **prozedural zur Laufzeit generiert**:
+- 2 Tiergehege (Kühe + Schweine)
+- 2 Rettungszonen (Freilauf-Wiese)
+- 3 Spawn-Punkte pro Team
+- Deckung (Heuballen, LKW, Scheune)
 
-### Installation
+## Schnellstart
 
-1. Neues 3D-Projekt in Unity erstellen
-2. Den `Assets/`-Ordner aus diesem Repo in dein Unity-Projekt kopieren
-3. Szene `Assets/Scenes/MainMenu.unity` erstellen (oder eigene Szene)
+### 1. Unity-Projekt öffnen
+- Unity **2022.3 LTS** oder **6000.x**
+- Dieses Repo klonen und als Projekt öffnen
+- Packages werden automatisch geladen (Mirror, Steamworks.NET)
 
-### Player Setup
+### 2. Szene einrichten
+Siehe [docs/UNITY_SETUP.md](docs/UNITY_SETUP.md) und [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md)
 
-```
-Player (GameObject)
-├── CharacterController
-├── FirstPersonController
-├── PlayerHealth
-├── PlayerInputHandler
-├── WeaponManager
-├── Body (leerer Transform, Y-Rotation)
-│   └── Camera
-│       └── MouseLook
-└── WeaponHolder
-    ├── TomatoLauncher (deaktiviert)
-    ├── WatermelonCannon (deaktiviert)
-    ├── CarrotSniper (deaktiviert)
-    ├── AvocadoShotgun (deaktiviert)
-    ├── BeanSprayer (deaktiviert)
-    └── CucumberKnife (deaktiviert)
-```
+### 3. Steam testen
+Siehe [docs/STEAM_SETUP.md](docs/STEAM_SETUP.md)
 
-### Weapon Data erstellen
-
-Rechtsklick im Project-Fenster → **Create → Vegan Shooter → Weapon Data**
-
-Beispiel-Werte:
-
-| Waffe | Damage | FireRate | Mag | Spread | Splash |
-|-------|--------|----------|-----|--------|--------|
-| Tomate | 40 | 1.0 | 1 | 0 | 3m / 60 dmg |
-| Wassermelone | 90 | 2.0 | 3 | 1 | 0 |
-| Karotte | 75 | 1.5 | 5 | 0 | 0 |
-| Avocado | 12 | 0.8 | 8 | 8 | 0 (8 pellets) |
-| Bohnen | 8 | 0.08 | 50 | 3 | 0 |
-| Gurke | 55 | 0.6 | ∞ | 0 | 0 |
-
-### Steuerung
+## Steuerung
 
 | Taste | Aktion |
 |-------|--------|
@@ -84,33 +63,48 @@ Beispiel-Werte:
 | Shift | Sprinten |
 | Ctrl | Ducken |
 | Leertaste | Springen |
+| E (am Gehege) | Tor öffnen / Tiere befreien |
+
+## Technologie-Stack
+
+- **Unity** 6000.x / 2022.3 LTS
+- **Mirror Networking** — Multiplayer Framework
+- **Steamworks.NET** — Steam Lobbies & P2P
+- **FizzySteamworks** — Steam Transport (in Mirror enthalten)
 
 ## Projektstruktur
 
 ```
 Assets/
 ├── Scripts/
-│   ├── Core/          # Interfaces (IDamageable)
-│   ├── Player/        # FPS Controller, Input, Health
-│   ├── Weapons/       # Waffen-System + 6 vegane Waffen
-│   ├── Projectiles/   # Physik-Projektile
-│   ├── Game/          # Runden, Teams, Scoring
-│   └── UI/            # HUD
+│   ├── Core/           # Interfaces, Team-Utilities
+│   ├── Player/         # FPS Controller, Health, Input
+│   ├── Weapons/        # 8 Waffen inkl. Rauch/Blend
+│   ├── Projectiles/    # Physik-Projektile
+│   ├── Effects/        # Rauchwolken, Sichtblocker
+│   ├── Game/           # Map, Herden, Rescue-Modus, Teams
+│   ├── Networking/     # Mirror NetworkManager & Sync
+│   ├── Steam/          # Steam API & Lobbies
+│   └── UI/             # HUD, Main Menu, Lobby
 ├── Scenes/
 ├── Prefabs/
-├── ScriptableObjects/ # WeaponData Assets
-└── Audio/
+└── ScriptableObjects/
+docs/
+├── GAME_DESIGN.md
+├── UNITY_SETUP.md
+├── MULTIPLAYER.md
+└── STEAM_SETUP.md
 ```
 
 ## Nächste Schritte
 
-- [ ] 3D-Modelle für Waffen und Projektile (Tomaten, Melonen etc.)
-- [ ] Karten-Design (Bio-Markt, Gewächshaus, Fabrikhof)
-- [ ] Multiplayer mit Netcode for GameObjects oder Photon
-- [ ] Buy-Menü („Gemüse-Laden")
-- [ ] Sound-Design (platschende Tomaten, meloniges BOOM)
-- [ ] Kill-Feed mit veganen Sprüchen („wurde zu Smoothie verarbeitet")
+- [ ] 3D-Modelle für Tiere und Waffen
+- [ ] Eigene Maps in Unity bauen (statt prozedural)
+- [ ] Buy-Menü UI
+- [ ] Dedicated Server Support
+- [ ] Steam Achievements
+- [ ] Ranked Matchmaking
 
 ## Lizenz
 
-MIT — Mach daraus was du willst!
+MIT

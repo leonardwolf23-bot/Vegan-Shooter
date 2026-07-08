@@ -1,4 +1,5 @@
 using UnityEngine;
+using VeganShooter.Effects;
 
 namespace VeganShooter.Weapons
 {
@@ -9,7 +10,9 @@ namespace VeganShooter.Weapons
         CarrotSniper,
         AvocadoShotgun,
         BeanSprayer,
-        CucumberKnife
+        CucumberKnife,
+        SmokeGrenade,
+        FlashGrenade
     }
 
     [CreateAssetMenu(fileName = "NewVeganWeapon", menuName = "Vegan Shooter/Weapon Data")]
@@ -19,6 +22,7 @@ namespace VeganShooter.Weapons
         [TextArea] public string description;
         public VeganWeaponType weaponType;
         public Sprite icon;
+        public int buyPrice = 0;
 
         [Header("Stats")]
         public float damage = 25f;
@@ -31,6 +35,8 @@ namespace VeganShooter.Weapons
         public int pellets = 1;
         public float splashRadius = 0f;
         public float splashDamage = 0f;
+        public float effectDuration = 0f;
+        public float effectRadius = 0f;
 
         [Header("Feel")]
         public float recoil = 1f;
@@ -38,5 +44,6 @@ namespace VeganShooter.Weapons
         public AudioClip reloadSound;
         public GameObject projectilePrefab;
         public GameObject muzzleFlashPrefab;
+        public GameObject effectPrefab;
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace VeganShooter.Game
@@ -16,33 +15,31 @@ namespace VeganShooter.Game
     public enum Team
     {
         None,
-        Greens,    // Vegan-Team
-        Processed  // Gegner-Team (Fabrik-Food)
+        Activists,
+        Traders
     }
 
     public class GameManager : MonoBehaviour
     {
         public static GameManager Instance { get; private set; }
 
-        [Header("Round Settings (CS-Style)")]
-        [SerializeField] int roundsToWin = 13;
-        [SerializeField] float roundTime = 115f;
-        [SerializeField] float buyPhaseTime = 20f;
-        [SerializeField] float warmupTime = 30f;
+        [SerializeField] int roundsToWin = MatchSettings.RoundsToWin;
+        [SerializeField] float roundTime = MatchSettings.RoundTime;
+        [SerializeField] float buyPhaseTime = MatchSettings.BuyPhaseTime;
+        [SerializeField] float warmupTime = MatchSettings.WarmupTime;
+        [SerializeField] int maxPlayersPerTeam = MatchSettings.PlayersPerTeam;
 
-        [Header("Teams")]
-        [SerializeField] int maxPlayersPerTeam = 5;
-
-        int greensScore;
-        int processedScore;
+        int activistsScore;
+        int tradersScore;
         int currentRound = 1;
         float phaseTimer;
         GamePhase currentPhase = GamePhase.Warmup;
 
+        public int MaxPlayersPerTeam => maxPlayersPerTeam;
         public GamePhase CurrentPhase => currentPhase;
         public int CurrentRound => currentRound;
-        public int GreensScore => greensScore;
-        public int ProcessedScore => processedScore;
+        public int ActivistsScore => activistsScore;
+        public int TradersScore => tradersScore;
         public float PhaseTimeRemaining => phaseTimer;
 
         public event Action<GamePhase> OnPhaseChanged;
@@ -59,13 +56,18 @@ namespace VeganShooter.Game
             Instance = this;
         }
 
-        void Start()
+        public void BeginMatch()
         {
+            activistsScore = 0;
+            tradersScore = 0;
+            currentRound = 1;
             StartPhase(GamePhase.Warmup, warmupTime);
         }
 
         void Update()
         {
+            if (currentPhase == GamePhase.MatchEnd) return;
+
             phaseTimer -= Time.deltaTime;
             if (phaseTimer <= 0f)
                 AdvancePhase();
@@ -82,7 +84,7 @@ namespace VeganShooter.Game
                     StartPhase(GamePhase.Combat, roundTime);
                     break;
                 case GamePhase.Combat:
-                    EndRound(Team.None); // Zeit abgelaufen
+                    EndRound(Team.Traders);
                     break;
                 case GamePhase.RoundEnd:
                     currentRound++;
@@ -101,12 +103,12 @@ namespace VeganShooter.Game
 
         public void EndRound(Team winner)
         {
-            if (winner == Team.Greens) greensScore++;
-            else if (winner == Team.Processed) processedScore++;
+            if (winner == Team.Activists) activistsScore++;
+            else if (winner == Team.Traders) tradersScore++;
 
-            OnScoreChanged?.Invoke(greensScore, processedScore);
+            OnScoreChanged?.Invoke(activistsScore, tradersScore);
 
-            if (greensScore >= roundsToWin || processedScore >= roundsToWin)
+            if (activistsScore >= roundsToWin || tradersScore >= roundsToWin)
                 StartPhase(GamePhase.MatchEnd, float.MaxValue);
             else
                 StartPhase(GamePhase.RoundEnd, 5f);
@@ -117,8 +119,8 @@ namespace VeganShooter.Game
             return currentPhase switch
             {
                 GamePhase.Warmup => "Aufwärmen",
-                GamePhase.BuyPhase => "Einkaufsphase — hol dir dein Gemüse!",
-                GamePhase.Combat => "Kampf!",
+                GamePhase.BuyPhase => "Ausrüstung wählen",
+                GamePhase.Combat => "Befreie die Tiere!",
                 GamePhase.RoundEnd => "Rundenende",
                 GamePhase.MatchEnd => "Match beendet",
                 _ => ""

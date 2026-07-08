@@ -5,41 +5,75 @@ namespace VeganShooter.Game
 {
     public class TeamManager : MonoBehaviour
     {
-        [SerializeField] List<Transform> greensSpawnPoints = new();
-        [SerializeField] List<Transform> processedSpawnPoints = new();
+        [SerializeField] List<Transform> activistSpawnPoints = new();
+        [SerializeField] List<Transform> traderSpawnPoints = new();
 
-        readonly Dictionary<GameObject, Team> playerTeams = new();
+        readonly Dictionary<uint, Team> playerTeams = new();
+        int activistCount;
+        int traderCount;
 
-        public void AssignTeam(GameObject player, Team team)
+        public IReadOnlyList<Transform> ActivistSpawnPoints => activistSpawnPoints;
+        public IReadOnlyList<Transform> TraderSpawnPoints => traderSpawnPoints;
+
+        public Team AssignBalancedTeam(uint netId)
         {
-            playerTeams[player] = team;
-            TeleportToSpawn(player, team);
+            Team team;
+            if (activistCount <= traderCount && activistCount < MatchSettings.PlayersPerTeam)
+            {
+                team = Team.Activists;
+                activistCount++;
+            }
+            else if (traderCount < MatchSettings.PlayersPerTeam)
+            {
+                team = Team.Traders;
+                traderCount++;
+            }
+            else
+            {
+                team = activistCount <= traderCount ? Team.Activists : Team.Traders;
+            }
+
+            playerTeams[netId] = team;
+            return team;
         }
 
-        public Team GetTeam(GameObject player)
+        public void RegisterTeam(uint netId, Team team)
         {
-            return playerTeams.TryGetValue(player, out var team) ? team : Team.None;
+            playerTeams[netId] = team;
+            if (team == Team.Activists) activistCount++;
+            else if (team == Team.Traders) traderCount++;
+        }
+
+        public void UnregisterPlayer(uint netId)
+        {
+            if (!playerTeams.TryGetValue(netId, out var team)) return;
+            if (team == Team.Activists) activistCount = Mathf.Max(0, activistCount - 1);
+            else if (team == Team.Traders) traderCount = Mathf.Max(0, traderCount - 1);
+            playerTeams.Remove(netId);
+        }
+
+        public Team GetTeam(uint netId)
+        {
+            return playerTeams.TryGetValue(netId, out var team) ? team : Team.None;
         }
 
         public void TeleportToSpawn(GameObject player, Team team)
         {
-            var spawns = team == Team.Greens ? greensSpawnPoints : processedSpawnPoints;
+            var spawns = team == Team.Activists ? activistSpawnPoints : traderSpawnPoints;
             if (spawns.Count == 0) return;
 
             Transform spawn = spawns[Random.Range(0, spawns.Count)];
             var controller = player.GetComponent<CharacterController>();
             if (controller) controller.enabled = false;
 
-            player.transform.position = spawn.position;
-            player.transform.rotation = spawn.rotation;
+            player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
 
             if (controller) controller.enabled = true;
         }
 
-        public bool AreEnemies(GameObject a, GameObject b)
+        public bool AreEnemies(uint a, uint b)
         {
-            if (!playerTeams.ContainsKey(a) || !playerTeams.ContainsKey(b)) return false;
-            return playerTeams[a] != playerTeams[b] && playerTeams[a] != Team.None;
+            return Core.TeamUtility.AreEnemies(GetTeam(a), GetTeam(b));
         }
     }
 }

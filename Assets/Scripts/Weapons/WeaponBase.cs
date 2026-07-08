@@ -12,14 +12,17 @@ namespace VeganShooter.Weapons
         protected int currentAmmo;
         protected float nextFireTime;
         protected bool isReloading;
+        protected GameObject owner;
 
         public WeaponData Data => data;
         public int CurrentAmmo => currentAmmo;
         public bool IsReloading => isReloading;
 
+        public void SetOwner(GameObject newOwner) => owner = newOwner;
+
         protected virtual void Awake()
         {
-            currentAmmo = data.magazineSize;
+            if (data) currentAmmo = data.magazineSize;
         }
 
         public virtual bool TryFire()
@@ -63,7 +66,7 @@ namespace VeganShooter.Weapons
             if (proj)
             {
                 float dmg = damageOverride >= 0f ? damageOverride : data.damage;
-                proj.Initialize(direction, data.projectileSpeed, dmg, data.splashRadius, data.splashDamage);
+                proj.Initialize(direction, data.projectileSpeed, dmg, data.splashRadius, data.splashDamage, owner);
             }
 
             if (data.muzzleFlashPrefab)

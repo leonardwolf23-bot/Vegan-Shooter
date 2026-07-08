@@ -13,6 +13,8 @@ namespace VeganShooter.Player
 
         void Update()
         {
+            if (GetComponent<Networking.NetworkPlayerController>()) return;
+
             Vector2 move = ReadMove();
             Vector2 look = ReadLook();
             bool sprint = ReadSprint();
